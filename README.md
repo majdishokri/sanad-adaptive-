@@ -38,3 +38,40 @@ The spectral path improves phase-injection sensitivity but raises static alarms 
 A prospective research program would use NVIDIA Sionna and, subject to access, NVIDIA Aerial Omniverse Digital Twin to test geometry diversity, propagation shifts, mobility, calibration drift and independent reference observability. A shared benchmark should compare RC3 (only on its supported schema), Adaptive and a proposed hybrid under identical conditions. No NVIDIA endorsement, partnership or program acceptance is claimed.
 
 Dataset: [ESPARGOS-0001](https://doi.org/10.18419/darus-4352). Source recordings are not redistributed. Research software only: no hardware actuation or automatic corrective commands. Licensing and external redistribution terms require owner review.
+
+## Quick start
+
+```bash
+git clone https://github.com/majdishokri/sanad-adaptive-.git
+cd sanad-adaptive-
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[dev]'
+python examples/demo.py
+python scripts/verify_evidence.py
+python -m pytest -q
+```
+
+The demo uses synthetic covariance data solely to illustrate mixed array sizes, calibration and read-only alert output. The measured ESPARGOS replay requires the original public TFRecords and the measured dependency extra; see [reproduction instructions](docs/REPRODUCIBILITY.md).
+
+## Research evidence at a glance
+
+![Archived v0.1/v0.2 comparison](evidence/espargos-2026-11-14/v02/adaptive_v02_comparison.png)
+
+Original figure from the historical v0.2 run; interpret the injection metrics and abstentions using the [validation limitations](docs/VALIDATION_LIMITS.md). In particular, gain-changing digital perturbations of normalized spectral coherence require a fresh physically consistent raw-CSI replay.
+
+## Repository guide
+
+| Resource | Purpose |
+|---|---|
+| [6G research submission brief](docs/SUBMISSION_BRIEF.md) | Proposed research collaboration and application abstract |
+| [Scientific paper (LaTeX)](paper/SANAD_ESPARGOS_Scientific_Paper.tex) | Mathematical algorithms, calibration, full protocol and results |
+| [Reproducibility](docs/REPRODUCIBILITY.md) | Setup, dataset hashes and replay commands |
+| [Archived evidence](evidence/espargos-2026-11-14/) | Three original JSON reports, 480 trial rows, plots and manifests |
+| [Validation limits](docs/VALIDATION_LIMITS.md) | Evidence boundaries and work required before deployment |
+| [Research CI](https://github.com/majdishokri/sanad-adaptive-/actions) | Automated synthetic tests and evidence verification |
+| [Original upstream snapshot](https://github.com/majdishokri/SANAD-Network-RC3/tree/ca2b6efea338e295a96625152f97c4665734f9ea) | Source provenance, preserved separately from RC3 freeze |
+
+To compile the manuscript locally: `cd paper && pdflatex SANAD_ESPARGOS_Scientific_Paper.tex && pdflatex SANAD_ESPARGOS_Scientific_Paper.tex` (TeX Live with standard article, AMS and booktabs packages). No external raw-data replay is required for the archived evidence checks.
+
+No open-source license has been selected. Public visibility does not grant permission to reuse or redistribute code; contact the repository owner before reuse. Confirm authorship and licensing before external submission.
