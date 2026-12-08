@@ -1,0 +1,157 @@
+{
+  "status": "EXPERIMENTAL_SPECTRAL_V02_NOT_RC3_NOT_FIELD_QUALIFIED",
+  "measured_source": true,
+  "sources_sha256": {
+    "static": "cf2145a6fbca9fb1ba1c785138d07c8d803ba26205f4e18cea7e99e9928d8d73",
+    "walking": "65b54e01d1a74b60b911c1f2686f61676204d8449741913b7504b1ee84b3206e"
+  },
+  "protocol": {
+    "arrays": 4,
+    "antennas_per_array": 8,
+    "subcarriers": 117,
+    "window_records": 16,
+    "reference_windows": [
+      0,
+      38
+    ],
+    "calibration_windows": [
+      38,
+      77
+    ],
+    "static_heldout_windows": [
+      77,
+      129
+    ],
+    "onset_window_heldout": 17,
+    "calibration_uses_walking_or_fault_labels": false
+  },
+  "static": {
+    "array_windows": 208,
+    "v01_array_alarm_count": 0,
+    "spectral_only_array_alarm_count": 58,
+    "v02_fused_array_alarm_count": 58,
+    "v02_fused_array_alarm_fraction": 0.27884615384615385,
+    "v02_review_array_windows": 0,
+    "v02_review_fraction": 0.0,
+    "spectral_channel_review_windows": 0
+  },
+  "walking": {
+    "array_windows": 664,
+    "v01_array_alarm_count": 56,
+    "spectral_only_array_alarm_count": 0,
+    "v02_fused_array_alarm_count": 9,
+    "v02_fused_array_alarm_fraction": 0.01355421686746988,
+    "v02_review_array_windows": 530,
+    "v02_review_fraction": 0.7981927710843374,
+    "spectral_channel_review_windows": 529
+  },
+  "injections": {
+    "total_trials": 160,
+    "profiles": [
+      {
+        "gain_db": 0.3,
+        "phase_deg": 3.0,
+        "trials": 32,
+        "v01_incremental_detected_fraction": 0.84375,
+        "v02_spectral_detected_fraction": 0.625,
+        "v02_fused_incremental_detected_fraction": 0.90625,
+        "new_neighbor_alarms": 46
+      },
+      {
+        "gain_db": 0.5,
+        "phase_deg": 5.0,
+        "trials": 32,
+        "v01_incremental_detected_fraction": 0.90625,
+        "v02_spectral_detected_fraction": 0.84375,
+        "v02_fused_incremental_detected_fraction": 0.96875,
+        "new_neighbor_alarms": 77
+      },
+      {
+        "gain_db": 0.8,
+        "phase_deg": 8.0,
+        "trials": 32,
+        "v01_incremental_detected_fraction": 0.96875,
+        "v02_spectral_detected_fraction": 0.90625,
+        "v02_fused_incremental_detected_fraction": 0.96875,
+        "new_neighbor_alarms": 111
+      },
+      {
+        "gain_db": 0.5,
+        "phase_deg": 0.0,
+        "trials": 32,
+        "v01_incremental_detected_fraction": 0.90625,
+        "v02_spectral_detected_fraction": 0.34375,
+        "v02_fused_incremental_detected_fraction": 0.90625,
+        "new_neighbor_alarms": 0
+      },
+      {
+        "gain_db": 0.0,
+        "phase_deg": 5.0,
+        "trials": 32,
+        "v01_incremental_detected_fraction": 0.03125,
+        "v02_spectral_detected_fraction": 0.84375,
+        "v02_fused_incremental_detected_fraction": 0.84375,
+        "new_neighbor_alarms": 78
+      }
+    ]
+  },
+  "phase_thresholds_deg": {
+    "North": [
+      1.75,
+      1.982645146612911,
+      3.0650672956719127,
+      4.398100670873802,
+      2.071046803424841,
+      3.075094883600284,
+      3.8280025345968314,
+      5.080851255095119
+    ],
+    "South": [
+      1.75,
+      2.5057235142328755,
+      2.0508174778824313,
+      4.09774252537009,
+      5.75919481238414,
+      2.5294602954823104,
+      9.897217788680646,
+      5.555016460960829
+    ],
+    "West": [
+      1.75,
+      3.096125091379783,
+      3.4277441572241703,
+      2.581986180206459,
+      4.3252794521951845,
+      7.232362408170332,
+      5.859075798139358,
+      9.348985301891917
+    ],
+    "East": [
+      2.2916323368650553,
+      1.8748052015696004,
+      2.8169876468260098,
+      6.762506281959783,
+      3.896244811271111,
+      5.096226249692245,
+      5.045102348626746,
+      8.13237876775528
+    ]
+  },
+  "channel_thresholds_spectral": {
+    "North": 0.10167936075064293,
+    "South": 0.06540400294963844,
+    "West": 0.13882293732250586,
+    "East": 0.13333688717590722
+  },
+  "limitations": [
+    "Spectral v0.2 is a research prototype, not frozen RC3.",
+    "No verified RF fault labels; mathematically injected D at measured CSI is not a physical fault.",
+    "Static and walking windows from the same sessions are correlated; not independent prospective field validation.",
+    "Phase and channel change can be non-identifiable without stable pilots/external reference.",
+    "All thresholds selected using static calibration only; model is not trained across devices.",
+    "Reported detection is any incremental alert after onset, not per-window classification accuracy.",
+    "Channel-review periods are abstentions; do not count them as correct negatives.",
+    "Requires within-array per-tone complex CSI with stable antenna indexing."
+  ],
+  "research_only": true
+}

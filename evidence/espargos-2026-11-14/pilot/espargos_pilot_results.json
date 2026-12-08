@@ -1,0 +1,116 @@
+{
+  "status": "MEASURED_CSI_PILOT_WITH_SYNTHETIC_FAULTS_NOT_FROZEN_RC3_EVALUATION",
+  "source": "https://espargos.net/datasets/data/espargos-0001/",
+  "datasets": {
+    "static_middle": {
+      "samples": 2067,
+      "sha256": "cf2145a6fbca9fb1ba1c785138d07c8d803ba26205f4e18cea7e99e9928d8d73"
+    },
+    "walking_nearby": {
+      "samples": 2661,
+      "sha256": "65b54e01d1a74b60b911c1f2686f61676204d8449741913b7504b1ee84b3206e"
+    }
+  },
+  "array_shape": "(4 arrays, 2x4 antenna elements, 117 OFDM subcarriers)",
+  "frequency_ghz": 2.462,
+  "estimated_duration_seconds": {
+    "static_middle": 16.07145929336548,
+    "walking_nearby": 20.588592052459717
+  },
+  "covariance_definition": "R=(H H^H)/117 independently for each real ESPARGOS array",
+  "phase_sync": "Within-array only; no cross-array phase comparisons",
+  "calibration": {
+    "train_sample_interval": [
+      0,
+      620
+    ],
+    "threshold_sample_interval": [
+      620,
+      1240
+    ],
+    "static_test_sample_interval": [
+      1240,
+      2067
+    ],
+    "window_records": 16,
+    "threshold_quantile": 0.99,
+    "frozen_threshold_score": 3.842031497279701,
+    "gain_score_unit_db": 0.5,
+    "phase_score_unit_degrees": 5.0
+  },
+  "untouched_static_false_alarms": {
+    "array_windows": 204,
+    "antenna_windows": 1632,
+    "array_window_alarm_count": 2,
+    "antenna_window_alarm_count": 2,
+    "array_window_alarm_fraction": 0.00980392156862745,
+    "antenna_window_alarm_fraction": 0.0012254901960784314
+  },
+  "walking_nearby_false_alarms_assuming_no_hardware_fault": {
+    "array_windows": 664,
+    "antenna_windows": 5312,
+    "array_window_alarm_count": 92,
+    "antenna_window_alarm_count": 112,
+    "array_window_alarm_fraction": 0.13855421686746988,
+    "antenna_window_alarm_fraction": 0.02108433734939759
+  },
+  "fault_injection": {
+    "model": "D R D^H applied to measured CSI covariance",
+    "onset_samples_into_static_test": 275,
+    "profiles": [
+      {
+        "gain_db": 0.3,
+        "phase_deg": 3.0,
+        "trials": 32,
+        "incremental_detection_fraction": 0.15625,
+        "target_detection_fraction": 0.15625,
+        "new_neighbor_alarms_across_trials_and_windows": 3
+      },
+      {
+        "gain_db": 0.5,
+        "phase_deg": 5.0,
+        "trials": 32,
+        "incremental_detection_fraction": 0.1875,
+        "target_detection_fraction": 0.1875,
+        "new_neighbor_alarms_across_trials_and_windows": 5
+      },
+      {
+        "gain_db": 0.8,
+        "phase_deg": 8.0,
+        "trials": 32,
+        "incremental_detection_fraction": 0.59375,
+        "target_detection_fraction": 0.59375,
+        "new_neighbor_alarms_across_trials_and_windows": 7
+      },
+      {
+        "gain_db": 0.5,
+        "phase_deg": 0.0,
+        "trials": 32,
+        "incremental_detection_fraction": 0.0,
+        "target_detection_fraction": 0.03125,
+        "new_neighbor_alarms_across_trials_and_windows": 0
+      },
+      {
+        "gain_db": 0.0,
+        "phase_deg": 5.0,
+        "trials": 32,
+        "incremental_detection_fraction": 0.1875,
+        "target_detection_fraction": 0.1875,
+        "new_neighbor_alarms_across_trials_and_windows": 5
+      }
+    ],
+    "total_trials": 160
+  },
+  "limitations": [
+    "This tests an exploratory 4-array CSI covariance detector, NOT frozen SANAD RC3 (7 arrays, 693+15 features).",
+    "Digital injections are not observed hardware faults; target labels come from injected math.",
+    "Measurement windows are about 0.13 seconds rather than 15-minute SANAD monitoring periods.",
+    "A static or walking measurement is not a certified healthy-antenna label.",
+    "Repeated windows and injection trials are correlated; frequencies are descriptive, not prospective confidence bounds.",
+    "The calibration threshold was fixed using one real static run, not a cross-environment field certification.",
+    "Phase is only synchronized inside each ESPARGOS array, never between arrays.",
+    "Do not compare these detection rates numerically with the frozen Sionna 95.14% recall."
+  ],
+  "research_only": true,
+  "no_hardware_actuation": true
+}

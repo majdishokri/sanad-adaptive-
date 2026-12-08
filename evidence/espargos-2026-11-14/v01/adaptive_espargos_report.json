@@ -1,0 +1,189 @@
+{
+  "status": "EXPERIMENTAL_DIMENSION_ADAPTIVE_CORE_NOT_FROZEN_RC3",
+  "measured_source": true,
+  "source": "https://espargos.net/datasets/data/espargos-0001/",
+  "source_sha256": {
+    "static": "cf2145a6fbca9fb1ba1c785138d07c8d803ba26205f4e18cea7e99e9928d8d73",
+    "walking": "65b54e01d1a74b60b911c1f2686f61676204d8449741913b7504b1ee84b3206e"
+  },
+  "input_schema": "[T,4,8,8] measured covariance for ESPARGOS-0001",
+  "core_supports_variable_shapes": true,
+  "window_records": 16,
+  "reference_windows": [
+    0,
+    38
+  ],
+  "calibration_windows": [
+    38,
+    77
+  ],
+  "heldout_static_windows": [
+    77,
+    129
+  ],
+  "thresholds": {
+    "North": {
+      "gain_db": [
+        0.25,
+        0.7895326463397325,
+        0.25,
+        0.31716231076751533,
+        0.25,
+        0.3263912067024701,
+        0.25,
+        0.3368579745384633
+      ],
+      "phase_deg": [
+        11.151707065650317,
+        10.68825586389092,
+        13.822242484088395,
+        19.897307088054614,
+        13.564615026223004,
+        22.976170450499197,
+        18.42966961768266,
+        23.110731876581134
+      ],
+      "channel": 0.1336384001805004
+    },
+    "South": {
+      "gain_db": [
+        0.387487173673864,
+        0.557229862127738,
+        0.38515692105905186,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "phase_deg": [
+        12.472513478639254,
+        13.360955012220744,
+        12.762091015051368,
+        19.223612238608492,
+        22.097010194739177,
+        14.751366113553734,
+        25.331039625348197,
+        17.809797126300886
+      ],
+      "channel": 0.10596447984373608
+    },
+    "West": {
+      "gain_db": [
+        0.25,
+        0.26068118745750796,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.3393756687713006,
+        0.8123769693405366
+      ],
+      "phase_deg": [
+        11.128858961568445,
+        11.086399451927928,
+        14.643715884186934,
+        18.68837440194505,
+        19.51682716659817,
+        27.827099701056934,
+        14.231001948664977,
+        27.303571275041925
+      ],
+      "channel": 0.07993679454395175
+    },
+    "East": {
+      "gain_db": [
+        0.30564266731618,
+        0.33332026754327654,
+        0.354811689789689,
+        0.2701844575841053,
+        0.25,
+        0.3933787395518923,
+        0.2536343556723155,
+        0.3259955945655536
+      ],
+      "phase_deg": [
+        14.798791854321887,
+        10.596683187468537,
+        16.028446735485733,
+        18.59112253433841,
+        22.431084988055375,
+        17.82309949141488,
+        24.15441188488264,
+        18.6619061827065
+      ],
+      "channel": 0.10827757863480869
+    }
+  },
+  "static": {
+    "array_windows": 208,
+    "array_window_alarm_count": 0,
+    "array_window_alarm_fraction": 0.0,
+    "element_window_alarm_count": 0,
+    "channel_review_array_windows": 0,
+    "channel_review_array_window_fraction": 0.0
+  },
+  "walking": {
+    "array_windows": 664,
+    "array_window_alarm_count": 56,
+    "array_window_alarm_fraction": 0.08433734939759036,
+    "element_window_alarm_count": 59,
+    "channel_review_array_windows": 69,
+    "channel_review_array_window_fraction": 0.10391566265060241
+  },
+  "injections": {
+    "onset_window_in_heldout": 17,
+    "total_trials": 160,
+    "profiles": [
+      {
+        "gain_db": 0.3,
+        "phase_deg": 3.0,
+        "trials": 32,
+        "incremental_detection_fraction": 0.84375,
+        "new_neighbor_alarms": 0,
+        "channel_shift_windows": 0
+      },
+      {
+        "gain_db": 0.5,
+        "phase_deg": 5.0,
+        "trials": 32,
+        "incremental_detection_fraction": 0.90625,
+        "new_neighbor_alarms": 0,
+        "channel_shift_windows": 0
+      },
+      {
+        "gain_db": 0.8,
+        "phase_deg": 8.0,
+        "trials": 32,
+        "incremental_detection_fraction": 0.96875,
+        "new_neighbor_alarms": 0,
+        "channel_shift_windows": 0
+      },
+      {
+        "gain_db": 0.5,
+        "phase_deg": 0.0,
+        "trials": 32,
+        "incremental_detection_fraction": 0.90625,
+        "new_neighbor_alarms": 0,
+        "channel_shift_windows": 0
+      },
+      {
+        "gain_db": 0.0,
+        "phase_deg": 5.0,
+        "trials": 32,
+        "incremental_detection_fraction": 0.03125,
+        "new_neighbor_alarms": 0,
+        "channel_shift_windows": 0
+      }
+    ]
+  },
+  "limitations": [
+    "This is NOT the 7x8 frozen RC3 learned detector.",
+    "Digital injections in measured covariance are not observed physical hardware faults.",
+    "Normal operation of real antenna hardware is assumed, not independently established.",
+    "Record windows are short CSI intervals, not 15-minute network operation.",
+    "Calibration only uses the beginning of static_middle; correlated windows are not independent trials.",
+    "Channel-shift abstention avoids a forced classification, not a fault-free guarantee."
+  ],
+  "research_only": true
+}
