@@ -1,0 +1,14 @@
+{
+  "adaptive_v02_report.json": {
+    "sha256": "aa3ab5665276d9ef32cfd00ad4865d1fad732e69db31e5f0294d1df7ad5c50d7",
+    "size_bytes": 4693
+  },
+  "adaptive_v02_trials.csv": {
+    "sha256": "b7cb2df8925a89549ad29ad09b353fd092c4715f6a8e06b85a0463a87413903b",
+    "size_bytes": 6312
+  },
+  "adaptive_v02_comparison.png": {
+    "sha256": "cd24a152512b8d049a9ed5021a7b61adbb88c43189feab01669304ad573d6552",
+    "size_bytes": 68424
+  }
+}

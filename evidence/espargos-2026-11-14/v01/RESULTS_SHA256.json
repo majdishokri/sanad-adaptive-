@@ -1,0 +1,14 @@
+{
+  "adaptive_espargos_report.json": {
+    "sha256": "61233ed9ec8bdce71c6ab49a0000d00dcc33dc7b552803217948837e29f12892",
+    "size_bytes": 4921
+  },
+  "adaptive_espargos_trials.csv": {
+    "sha256": "8c9e3fe19ea782cba94924a951c27b4d27bdff12c2009c9a8d22302ebdefc83b",
+    "size_bytes": 5394
+  },
+  "adaptive_espargos_scores.png": {
+    "sha256": "bc02450b3d7ade50f0a641f48e2fb737a763ead840d79f7064e209bc258454c3",
+    "size_bytes": 374191
+  }
+}

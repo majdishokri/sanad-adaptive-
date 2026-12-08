@@ -1,0 +1,23 @@
+{
+  "files": {
+    "ESPARGOS_Real_CSI_Results.zip": {
+      "sha256": "e079a3345c670075fb306964fc9ddceaf36b6d264f88c299cace3a6d1655813c",
+      "size_bytes": 372480
+    },
+    "espargos_injection_trials.csv": {
+      "sha256": "c2bb63dde1ef3e0f88d56df67c158325e08b1459610e53300857300269a020fa",
+      "size_bytes": 8896
+    },
+    "espargos_pilot_results.json": {
+      "sha256": "dc0d63cdc7e61da9bf00b54b06b5c9b8aa846f1b6be4d01538fb4308b9c4bb49",
+      "size_bytes": 4089
+    },
+    "espargos_real_csi_scores.png": {
+      "sha256": "3c141715e1db348079c00f29ff06a79ebac6ee2181bed190fd5760802eb0a28f",
+      "size_bytes": 382013
+    }
+  },
+  "not_frozen_rc3_evaluation": true,
+  "origin": "User-provided results ZIP, preserved without changes",
+  "study": "SANAD x ESPARGOS-0001 measured CSI pilot (experimental adapter)"
+}
