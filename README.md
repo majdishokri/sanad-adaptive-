@@ -1,5 +1,5 @@
 # SANAD Adaptive
-**Physics-informed antenna-array integrity monitoring for resilient 6G and AI-RAN research**
+**Deterministic RF integrity and offline beam recovery for resilient 6G and AI-RAN**
 
 Research prototype | Covariance and spectral evidence | Variable array geometry | Read-only diagnostics
 
@@ -9,8 +9,8 @@ SANAD Adaptive estimates relative per-element gain and phase deviations in multi
 
 - **RC3 (frozen reference):** 274/288 injected faults detected (95.14%) and 0/1,008 observed healthy-only false positives in a pre-registered Sionna simulation study. [Frozen qualification report](https://github.com/majdishokri/SANAD-Network-RC3/blob/182e77b485cceb770ee6570ba332205c73823c91/qualification/QUALIFICATION_REPORT.md).
 - **Adaptive v0.1:** dimension-adaptive covariance estimator, robust graph phase fit, calibrated thresholds, channel-shift review and temporal persistence.
-- **Adaptive v0.2:** adds per-subcarrier spectral phase evidence and conservative fusion. It does not load RC3 weights. The shared learned head is untrained.
-- **Hybrid RC3 + Adaptive:** proposed research direction only; not implemented or validated as a combined system.
+- **Adaptive v0.2:** adds per-subcarrier spectral phase evidence and conservative fusion. It does not load RC3 weights. The former experimental learned head has been archived and is not part of the product.
+- **Unified product:** Adaptive → LOCATE → CGPE → MFR. No trained model, no trained weights, no DETECT v11. See [architecture](docs/ARCHITECTURE.md).
 
 ## Archived ESPARGOS-0001 experimental evidence
 
@@ -35,9 +35,15 @@ The spectral path improves phase-injection sensitivity but raises static alarms 
 
 ## Proposed 6G collaboration
 
-A prospective research program would use NVIDIA Sionna and, subject to access, NVIDIA Aerial Omniverse Digital Twin to test geometry diversity, propagation shifts, mobility, calibration drift and independent reference observability. A shared benchmark should compare RC3 (only on its supported schema), Adaptive and a proposed hybrid under identical conditions. No NVIDIA endorsement, partnership or program acceptance is claimed.
+A prospective research program would use NVIDIA Sionna and, subject to access, NVIDIA Aerial Omniverse Digital Twin to test geometry diversity, propagation shifts, mobility, calibration drift and independent reference observability. A shared benchmark should independently evaluate the four-stage mathematical pipeline under identical conditions; RC3 remains a historical reference only. No NVIDIA endorsement, partnership or program acceptance is claimed.
 
 Dataset: [ESPARGOS-0001](https://doi.org/10.18419/darus-4352). Source recordings are not redistributed. Research software only: no hardware actuation or automatic corrective commands. Licensing and external redistribution terms require owner review.
+
+## Product architecture
+
+**Adaptive (Detect) → LOCATE (relative diagnosis) → CGPE (independent calibration) → MFR (offline correction).**
+
+The public checkout contains the detection and localization engines plus an offline integration interface. The original CGPE/MFR backend remains private and must be installed separately by an authorized owner. [Architecture and safety contract](docs/ARCHITECTURE.md).
 
 ## Quick start
 

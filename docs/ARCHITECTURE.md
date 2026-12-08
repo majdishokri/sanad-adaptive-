@@ -1,0 +1,16 @@
+# SANAD Adaptive — one mathematical RF-integrity product
+
+The active product has four stages: **Adaptive → LOCATE → CGPE → MFR**. No training, trained classifier or learned weights are required. A healthy calibration baseline is not ML training. Beam weights W are calculated complex RF coefficients, not learned network weights. DETECT v11 is excluded. RC3 is a historical reference only; the experimental shared head is archived and removed from the runtime and default tests.
+
+| Stage | Algorithm | Evidence boundary |
+|---|---|---|
+| Adaptive | Covariance graph phase fit and spectral coherence | Archived ESPARGOS digital injection detection; not physical-fault validation |
+| LOCATE | ULA Toeplitz factorization R ≈ D T D^H, alternating projection and fixed-point iteration | Optional specialist relative diagnostic; source claims 72/72 simulation localization, original log not recovered |
+| CGPE | Independently calibrated complex pilot estimation | Requires phase-coherent full-rank reference, chain identity and uncertainty; never infer absolute D from LOCATE alone |
+| MFR | Inverse compensation or constrained beam reoptimization | Offline numerical proposal only; never issue radio commands |
+
+Use `sanad_adaptive.workflow.locate_ula` only when the array is explicitly verified ULA and the Toeplitz model is appropriate. A healthy covariance is not universally Toeplitz; phase ramp/common gain can be unidentifiable, and missing phase is not zero. The original LOCATE source is preserved; its raw output is not an independent hardware certificate. The integration wrapper rejects invalid inputs and leaves non-ULA arrays on the general Adaptive path.
+
+For correction use `propose_correction` with a same-array Adaptive decision, independently calibrated CGPE pilots, verified physical chain ordering, coherent H, desired Y, incumbent W0 and physical power/update constraints. The narrowband policy can be configured; example small-drift envelope is 1 dB / 10 degrees, not a field-validated threshold. For small, sufficiently confident estimates, modify only flagged rows: W_new[i] = W0[i]/g[i]. Do not redistribute or silently normalize; if the plan violates limits, abstain. For an independently confirmed outage, use an operator-provided disabled mask and MFR constrained reoptimization on surviving rows. A numerically tiny estimated gain does not automatically authorize disabling. If a true dead channel makes covariance invalid, the operator-confirmed route can proceed with independent reference evidence and explicit disabled mask; no synthetic detection is asserted. Total power is an upper bound, not a guarantee of exactly unchanged radiated power. Review the modeled target-error improvement and independent pre/post receiver measurements before any future hardware intervention. No actuation is implemented.
+
+Public repository: original Adaptive and user-supplied LOCATE source, offline orchestration and tests. CGPE/MFR backend is retained in its owner's private repository; install it locally in the same environment if authorized. The integrated private source branch contains all four stages. No private code or private result artifacts were copied into this public repository. The new orchestration is narrowband; native CGPE/MFR wideband APIs remain separate. No new full-system measured recovery claims.
