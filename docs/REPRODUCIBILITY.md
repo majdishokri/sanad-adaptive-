@@ -1,6 +1,6 @@
 # Reproduce the research
 
-The preserved source is upstream [commit ca2b6ef](https://github.com/majdishokri/SANAD-Network-RC3/tree/ca2b6efea338e295a96625152f97c4665734f9ea), experimental Adaptive v0.2. The 22 imported files were checked against the exact upstream Git blob identifiers; all matched. Historical notes and notebooks are under docs/upstream/ and retain their original contents. They predate the completed Colab experiment; current evidence is under evidence/espargos-2026-11-14/. This repository is a packaging and evidence migration, not a new algorithm release.
+The preserved source is upstream [commit ca2b6ef](https://github.com/majdishokri/SANAD-Network-RC3/tree/ca2b6efea338e295a96625152f97c4665734f9ea), experimental Adaptive v0.2. The 22 imported files were checked against the exact upstream Git blob identifiers; all matched. Historical notes and notebooks are under docs/upstream/ and retain their original contents. They predate the completed Colab experiment; current evidence is under evidence/espargos-2026-11-14/. The original detector and experiment algorithms remain unchanged; v0.3 adds LOCATE and an offline correction interface. The original shared-head files are archived under docs/upstream/legacy.
 
 ## Install and run synthetic tests
 
@@ -12,7 +12,7 @@ python -m pytest -q
 python scripts/verify_evidence.py
 ```
 
-The dev extra explicitly includes scikit-learn, required by the shared-head tests but absent from the upstream requirements-dev.txt. The optional learned head ships no trained weights. Tests are synthetic software checks; passing does not establish measured or field accuracy.
+The active mathematical runtime requires only NumPy. The dev extra installs pytest; no scikit-learn or trained head is required. TensorFlow is an optional TFRecord reader for the historical ESPARGOS replay, not a training requirement. Tests are synthetic software checks; passing does not establish measured or field accuracy.
 
 ## Obtain measured CSI
 

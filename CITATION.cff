@@ -4,7 +4,7 @@ title: "SANAD Adaptive: Physics-informed antenna-array integrity monitoring"
 type: software
 authors:
   - name: "SANAD Research"
-version: "0.2.0"
+version: "0.3.0"
 repository-code: "https://github.com/majdishokri/sanad-adaptive-"
 abstract: "Experimental covariance and spectral phase-evidence monitoring for relative antenna gain and phase anomalies; not a field-qualified detector."
 keywords:

@@ -43,7 +43,7 @@ Dataset: [ESPARGOS-0001](https://doi.org/10.18419/darus-4352). Source recordings
 
 **Adaptive (Detect) → LOCATE (relative diagnosis) → CGPE (independent calibration) → MFR (offline correction).**
 
-The public checkout contains the detection and localization engines plus an offline integration interface. The original CGPE/MFR backend remains private and must be installed separately by an authorized owner. [Architecture and safety contract](docs/ARCHITECTURE.md).
+The public checkout contains the detection and localization engines plus an offline integration interface. The original CGPE/MFR backend remains private and must be installed separately by an authorized owner. The complete integrated checkout is maintained privately. The public runtime uses NumPy, not a trained model. [Architecture and safety contract](docs/ARCHITECTURE.md).
 
 ## Quick start
 
@@ -78,6 +78,6 @@ Original figure from the historical v0.2 run; interpret the injection metrics an
 | [Research CI](https://github.com/majdishokri/sanad-adaptive-/actions) | Automated synthetic tests and evidence verification |
 | [Original upstream snapshot](https://github.com/majdishokri/SANAD-Network-RC3/tree/ca2b6efea338e295a96625152f97c4665734f9ea) | Source provenance, preserved separately from RC3 freeze |
 
-To compile the manuscript locally: `cd paper && pdflatex SANAD_ESPARGOS_Scientific_Paper.tex && pdflatex SANAD_ESPARGOS_Scientific_Paper.tex` (TeX Live with standard article, AMS and booktabs packages). No external raw-data replay is required for the archived evidence checks.
+To compile the manuscript locally: `cd paper && pdflatex SANAD_ESPARGOS_Scientific_Paper.tex && pdflatex SANAD_ESPARGOS_Scientific_Paper.tex` (TeX Live with standard article, AMS and booktabs packages). No external raw-data replay is required for the archived evidence checks. The integrated private checkout has separate software integration tests; historical detection and recovery experiments must not be pooled into a combined field-performance claim.
 
 No open-source license has been selected. Public visibility does not grant permission to reuse or redistribute code; contact the repository owner before reuse. Confirm authorship and licensing before external submission.
