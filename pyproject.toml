@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sanad-adaptive"
+version = "0.2.0"
+description = "Research prototype for dimension-adaptive RF array integrity monitoring"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26,<3"]
+readme = "README.md"
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "scikit-learn>=1.4"]
+measured = ["tensorflow>=2.16", "requests>=2.31", "matplotlib>=3.8"]
+learned = ["scikit-learn>=1.4"]
+
+[tool.setuptools]
+packages = ["sanad_adaptive"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

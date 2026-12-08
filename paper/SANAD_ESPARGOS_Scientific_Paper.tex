@@ -1,0 +1,303 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype,float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{SANAD Adaptive RF}
+\rhead{Research manuscript}
+\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\med}{\operatorname{median}}
+\newcommand{\quant}{\operatorname{Q}}
+\newcommand{\ang}{\operatorname{arg}}
+\title{Relative Antenna Gain and Phase Anomaly Detection from Measured Wi-Fi CSI: A Comparative Evaluation of SANAD Adaptive RF on ESPARGOS-0001}
+\author{SANAD Research --- technical manuscript}
+\date{Experiment: 14 November 2026\\Documentation: 8 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This paper documents three exploratory software experiments using 4,728 complex channel-state information (CSI) snapshots from the public ESPARGOS-0001 dataset. Each snapshot contains four independent, internally phase-coherent eight-element arrays and 117 OFDM subcarriers at 2.462 GHz. A baseline pilot using covariance power and phase voting, SANAD Adaptive v0.1 using robust covariance graph estimation, and v0.2 using an additional frequency-resolved phase monitor are compared on 160 digitally injected gain/phase challenges per method. Incremental target detections were 36/160 (22.50\%), 117/160 (73.125\%) and 147/160 (91.875\%), respectively. For a five-degree phase-only challenge, v0.1 detected 1/32 and v0.2 detected 27/32. However, v0.2 generated 58/208 alarms on untouched static array-windows, compared with 0/208 for v0.1, and deferred decisions in 530/664 walking array-windows. The evidence supports a measured-channel proof of concept, not a validated hardware fault classifier. Equations, configuration, exact test partitions, source hashes, execution commands and limitations are provided to enable independent reproduction. This manuscript is reconstructed from archived code and results; no new dataset replay was performed for its preparation.
+\end{abstract}
+\textbf{Keywords:} CSI, ESPARGOS, RF calibration, antenna arrays, gain drift, phase drift, graph Laplacian, spectral coherence, anomaly detection, abstention.
+
+\section{Introduction and research question}
+Array calibration changes can alter coherent beamforming and the interpretation of channel measurements. Relative element power and pairwise phase are observable from internally coherent CSI, but propagation changes may produce the same signatures as hardware changes. A detector must therefore separate a candidate calibration anomaly from a verified physical fault. The research question is whether a per-array, dimension-adaptive mathematical monitor improves sensitivity to small injected relative gain and phase deviations in recorded channels, and whether the improvement is accompanied by acceptable alarm and abstention behavior.
+
+The experiments compare three software versions on the same underlying two recordings. The original pilot is a simple reference-based covariance detector. Adaptive v0.1 estimates relative phase by robust graph-Laplacian fitting and applies per-element thresholds and temporal persistence. Adaptive v0.2 adds a frequency-resolved spectral phase estimator and a channel-mismatch review gate. None of these methods is the frozen, learned SANAD Network RC3 classifier, which has a different input contract (seven arrays and engineered monitoring-report features). The RC3 Sionna benchmark is not a comparable reference result for these experiments.
+
+\section{Hypotheses and experimental design}
+The engineering hypotheses are: (H1) per-element adaptive calibration and persistence improve incremental detection over the pilot; (H2) retaining phase information across frequency improves phase-only detection over covariance aggregation; (H3) a channel-mismatch gate can suppress alerts under propagation changes, at the potential cost of coverage. These are retrospective scientific formulations of the archived protocol, not evidence of a preregistered statistical hypothesis test. No inferential p-values are assigned because the repeated perturbations share the same recorded channel sequence and the effective independent sample size is unknown.
+
+The independent variable is the detector version and the injected gain/phase profile. Dependent variables are incremental target detections, newly introduced non-target element-window alerts, array-window alarm frequency on untouched recordings, and channel-review frequency. The paired control for each injection is the identical unchanged recording. Calibration uses only the early static recording. Walking data and injected labels are not used to fit thresholds in the archived scripts. The same data were examined during v0.2 development; consequently v0.2 is not a fresh prospective holdout across environments.
+
+\section{Dataset and provenance}
+The source is ESPARGOS-0001, \emph{Four antenna arrays in indoor lab room}, Florian Euchner and Stephan ten Brink, DOI \href{https://doi.org/10.18419/darus-4352}{10.18419/darus-4352} (2024). The dataset homepage and archived source code identify the two TFRecord captures used. Table~\ref{tab:data} summarizes the recorded inputs. The archived JSON reports record the same SHA-256 digests for all three runs; the original source bytes were not rehashed during manuscript preparation.
+\begin{table}[H]
+\centering
+\caption{Measured data used in all three experiments.}\label{tab:data}
+\begin{tabular}{lrr}\toprule
+Recording & CSI snapshots & Approx. duration (s)\\\midrule
+Static middle & 2,067 & 16.0715\\
+Static middle, person walking nearby & 2,661 & 20.5886\\
+Total & 4,728 & 36.6601\\\bottomrule
+\end{tabular}
+\end{table}
+The decoded TensorProto has shape $[4,2,4,117]$ and dtype complex64. Flatten the physical $2\times4$ element layout in the recorded order into $H_{a,t}\in\mathbb C^{8\times117}$ for arrays $a\in\{\text{North, South, West, East}\}$. Stable element indexing is required; no cross-array phase product is formed. Subcarriers are frequency observations, not independent temporal realizations. The source has no independently certified healthy or faulty antenna labels; ``static'' and ``walking'' describe capture conditions, not verified hardware health.
+
+\subsection{Preprocessing and partitioning}
+The per-record covariance is
+\begin{equation} R_{a,t}=H_{a,t}H_{a,t}^{H}/K,\quad K=117. \end{equation}
+The adaptive covariance methods use the mean of $W=16$ consecutive per-record covariances,
+\begin{equation}\bar R_{a,b}=\frac{1}{WK}\sum_{t=bW}^{(b+1)W-1}H_{a,t}H_{a,t}^{H}.\end{equation}
+The pilot instead computes per-record features and takes their coordinatewise median within each 16-record block. Nonoverlapping complete blocks are retained; incomplete tails are dropped. The pilot splits the raw static records at indices 620 and 1240 before making blocks. Adaptive versions split the complete 129 static windows at indices 38 and 77. The following ranges are zero-based and half-open.
+\begin{table}[H]
+\centering\caption{Calibration and evaluation protocol.}\label{tab:split}
+\begin{tabular}{lrr}\toprule
+Partition & Pilot (records) & Adaptive (windows)\\\midrule
+Reference & [0,620) & [0,38)\\
+Calibration & [620,1240) & [38,77)\\
+Static test & [1240,2067) & [77,129)\\
+Walking test & [0,2661) & [0,166)\\
+Static array-windows evaluated & 204 & 208\\
+Walking array-windows evaluated & 664 & 664\\\bottomrule
+\end{tabular}
+\end{table}
+A window is approximately 0.13 s at the recorded sampling rate; actual packet intervals are not necessarily uniform. No measured end-to-end deployment latency is available. The differing split and feature aggregation make the pilot comparison descriptive rather than a strict identical-window ablation. v0.1 and v0.2 share the adaptive partitions and can be compared more directly.
+
+\section{Algorithm I: original covariance pilot}
+For a fixed array, define reference power $p_j^0=\med_t 10\log_{10}(\max(R_{t,jj},10^{-16}))$ and mean reference covariance $B=\operatorname{mean}_t R_t$ from the reference partition. Diagonal powers are real. Reference pair weights are $w_{ij}=\min(1,|B_{ij}|/\sqrt{B_{ii}B_{jj}})$ for $i\ne j$ (with numerical floors in code); $w_{ii}=0$. For every record compute relative power deviation
+\begin{equation}g_j(t)=u_j(t)-\med_i u_i(t),\quad u_j(t)=10\log_{10}R_{t,jj}-p_j^0.\end{equation}
+The phase vote uses the normalized complex pair products
+\begin{equation*}z_{ij}=\frac{R_{ij}\overline{B_{ij}}}{\max(|R_{ij}|,10^{-16})\max(|B_{ij}|,10^{-16})}.\end{equation*} Compute $q_i=\ang(\sum_j w_{ij}z_{ij})$ in degrees, then remove its array median to form $\phi_i$. For each 16-record window take the median gain and phase separately, giving $\tilde g_j$ and $\tilde\phi_j$. The score is
+\begin{equation}s_j=\sqrt{(\tilde g_j/0.5)^2+(\tilde\phi_j/5)^2}.\end{equation}
+The threshold is the 99th percentile of the pooled calibration array-window maxima $\max_j s_j$. The recorded threshold is 3.842031497279701. An element alarms if $s_j$ is strictly greater than this value. No additional multi-window persistence or channel-review gate is used in the pilot.
+
+\section{Algorithm II: SANAD Adaptive v0.1}
+\subsection{Reference and relative gain}
+The input is a dictionary of per-array Hermitian covariance sequences, or a uniform tensor $[T,N,M,M]$. The core validates finiteness, positive diagonal and positive semidefiniteness within numerical tolerance. It discovers the element count, requires separately registered reference and calibration data, and refuses changed dimensions without recalibration. Arrays with fewer than three elements cannot support an unambiguous relative single-element localization in this implementation.
+
+Using window covariance $R$, define normalized coherence
+\begin{equation}C_{ij}=\frac{R_{ij}}{\sqrt{\max(R_{ii}R_{jj},10^{-12})}}.\end{equation}
+Reference power is the median reference-window log-power. Reference coherence $C^0$ is the elementwise median of the real and imaginary parts of reference coherence, Hermitian-symmetrized with unit diagonal. Relative gain is $g_j=10\log_{10}R_{jj}-p_j^0-\med_i(10\log_{10}R_{ii}-p_i^0)$.
+\subsection{Robust graph phase estimation}
+Retain unordered edges $i<j$ only if $|C^0_{ij}|$ and $|C_{ij}|$ are each at least 0.12. The edge measurement is $d_{ij}=\ang(C_{ij}\overline{C^0_{ij}})$ in radians, with initial strength $b_{ij}=\max(\sqrt{|C^0_{ij}C_{ij}|},10^{-5})$. Optional measured geometry modifies weights in the general core; no geometry was supplied by the archived ESPARGOS runner. A disconnected graph marks phase unavailable.
+
+Let $A$ be the oriented edge incidence matrix and $W_e$ a diagonal matrix of positive edge weights. Four reweighted graph-Laplacian solves implement
+\begin{equation}
+(A^T W_e A+\mathbf{1}\mathbf{1}^T/M+10^{-9}I)\theta=A^T W_e d.
+\end{equation}
+The rank-one term fixes the common phase gauge; the small identity term regularizes the numerical solve. After each iteration, with wrapped residual $e_{ij}=\ang(\exp(i(\theta_i-\theta_j-d_{ij})))$, update
+\begin{equation} w_{ij}\leftarrow b_{ij}\min(1,0.30/\max(|e_{ij}|,10^{-8})).\end{equation}
+The final phase estimate is the wrapped median-centered $\theta$ converted to degrees. If phase is observable, the fitted reference is $\hat C^0_{ij}=C^0_{ij}\exp(i(\theta_i-\theta_j))$, using the final relative phase in radians; otherwise use the unchanged reference. The channel residual is $r=\med_{i<j}|C_{ij}-\hat C^0_{ij}|$.
+\subsection{Thresholds and persistence}
+For calibration windows, use the 0.99 quantile of each absolute gain or phase measurement, multiplied by 1.5 and floored at 0.25 dB and 2.5 degrees respectively. Phase thresholds use finite calibration values only; if none are available the threshold is infinite. The channel threshold is $\tau_r=\max(0.04,1.5\quant_{0.99}(r))$ on finite calibration residuals (infinite if none are finite). Compute
+\begin{equation}s_j=\max\left(\frac{|g_j|}{\tau_{g,j}},\frac{|\phi_j|}{\tau_{\phi,j}}\right),\end{equation}
+with nonfinite phase score replaced by zero as implemented. A candidate requires $s_j\geq1$ and no channel-shift review. Review occurs when the finite residual exceeds its threshold. An alert requires five history entries, at least three candidate hits among them, and no current channel shift. No healthy diagnosis is inferred when the channel is under review. Reset histories at each recording or trial, retaining the calibrated reference.
+
+\section{Algorithm III: SANAD Adaptive v0.2 spectral fusion}
+The v0.2 runner retains the v0.1 covariance branch and adds frequency-resolved pair coherence. It does not use a trained classifier. The following describes the archived implementation, not an idealized replacement.
+\subsection{Spectral evidence}
+For each window and element, set amplitude floor $f_j=\max(0.035\med_{t,k}|H_{t,j,k}|,10^{-12})$. Let $u_{t,j,k}=H_{t,j,k}/\max(|H_{t,j,k}|,10^{-12})$ if the amplitude exceeds $f_j$; otherwise set it to zero. Define
+\begin{equation}S_{ij,k}=\frac{1}{W}\sum_t u_{t,i,k}\overline{u_{t,j,k}}.\end{equation}
+The common packet phase cancels. The spectral reference $S^0$ is the arithmetic mean of the reference spectral windows. For each edge and tone, let
+\begin{align}
+z_{ij,k}&=S_{ij,k}\overline{S^0_{ij,k}}/\max(|S_{ij,k}\overline{S^0_{ij,k}}|,10^{-12}),\\
+v_{ij,k}&=|S_{ij,k}||S^0_{ij,k}|,\\
+Z_{ij}&=\sum_k v_{ij,k}z_{ij,k},\quad V_{ij}=\sum_k v_{ij,k},\\
+\rho_{ij}&=|Z_{ij}|/\max(V_{ij},10^{-12}).
+\end{align}
+Retain edges with $\rho_{ij}\geq0.4$ and $V_{ij}>10^{-12}$. A disconnected graph produces unobservable phase and infinite mismatch. Otherwise set $d_{ij}=\ang Z_{ij}$, base weight proportional to $\sqrt{V_{ij}}\rho_{ij}$ normalized by its median, and initially clip weights to [0.05,10]. Solve the graph equation four times with identity regularization $10^{-8}$; reweight with $w_{ij}=\max(0.02,b_{ij}\min(1,0.35/\max(|e_{ij}|,10^{-8})))$. Median-center and wrap the phase as in v0.1. The remaining frequency-selective mismatch is
+\begin{equation}r_s=\frac{\sum_{i<j,k}v_{ij,k}|1-z_{ij,k}e^{-i(\theta_i-\theta_j)}|}{\max(\sum_{i<j,k}v_{ij,k},10^{-12})}.\end{equation}
+\subsection{Spectral temporal logic and fusion}
+For each element smooth phase using the circular mean over eight consecutive accepted spectral windows. The threshold is the larger of 1.75 degrees and 1.2 times the 0.95 quantile of absolute eight-window circular means from calibration. If any calibration window has unobservable phase, spectral phase thresholds are infinite. The spectral channel threshold is the larger of 0.045 and 1.25 times the 0.98 quantile of finite calibration mismatch (zero if none). The spectral branch requires eight windows of history, followed by three consecutive scores at least one, where score is absolute smoothed phase divided by its threshold. Channel shift or phase unobservability clears spectral history and suppresses spectral alerts.
+
+Let $A^{(1)}_{j,b}$ and $A^{(s)}_{j,b}$ denote v0.1 and spectral element alerts, and let $Q^{(1)}_b,Q^{(s)}_b$ denote their channel-shift flags. The actual runner applies
+\begin{equation}Q_b=Q^{(1)}_b\lor Q^{(s)}_b,\qquad A^{(2)}_{j,b}=(A^{(1)}_{j,b}\lor A^{(s)}_{j,b})\land\neg Q_b.\end{equation}
+Review periods are not correct-negative predictions. The persistence rules are causal within a sequence after calibration; this does not establish real-time system performance.
+
+\subsection{Executable algorithm outline}
+\begin{enumerate}
+\item Decode CSI, check array shape and identity, and divide recordings into complete 16-record windows. Compute per-array covariance and spectral coherence.
+\item Fit v0.1 and spectral references on the first 38 static windows. Estimate all thresholds on the next 39 windows. Freeze the references and thresholds; do not recalibrate using test or injected records.
+\item For each sequence reset all history queues. At each window, compute the relative gain, graph phase, channel residual and v0.1 alert. For v0.2, additionally compute spectral phase, mismatch, circularly smoothed phase and spectral persistence alert.
+\item Combine alerts by the OR rule, suppressing both branches whenever either channel-shift flag is true. Store element alerts and review flags; do not label review as healthy.
+\item Evaluate untouched static and walking recordings. For each target element and injection profile, repeat the held-out static sequence with unchanged pre-onset input and a persistent post-onset perturbation. Compare alerts with the matching untouched sequence.
+\item Export source digests, calibrated thresholds, per-trial outcomes, aggregate results and visualizations. Never modify RC3 weights or issue hardware commands.
+\end{enumerate}
+
+\section{Controlled perturbations and outcome definitions}
+For one target element $j$ define diagonal $D=I$ except $D_{jj}=10^{\Delta g/20}\exp(i\pi\Delta\phi/180)$, where gain is in dB and phase in degrees. The covariance perturbation is $R'=DRD^H$. The pilot injects at held-out raw record 275 and starts scoring fully post-onset blocks at index 18. Adaptive versions inject from held-out window 17 (zero based), and compare all subsequent windows. The archived v0.2 runner also applies $S'_k=DS_kD^H$ directly to each precomputed normalized spectral coherence matrix. This detail matters: for nonzero gain this is not equivalent to recomputing normalized coherence from physically gain-scaled raw CSI. It is an implementation-specific digital challenge and a limitation of the gain-plus-phase spectral interpretation. Do not replace this operation when attempting exact replication; a separate raw-CSI injection study is recommended.
+
+Each of five profiles is applied to every one of 32 elements (one element at a time), yielding 160 deterministic trials for each method. Let $A'_{j,b}$ and $A_{j,b}$ denote perturbed and untouched element alerts. The incremental target indicator is $I_j=\mathbf{1}\{\exists b\geq b_0:A'_{j,b}=1\land A_{j,b}=0\}$. Report the number of trials with $I_j=1$ divided by the number of trials. Non-target incremental alarms count each new element-window alarm across trials; they are not numbers of independent false-alarm events. For the spectral-only component, the archived code counts any post-onset spectral target alert without subtraction of its untouched counterpart; this metric must not be conflated with incremental fusion detection.
+
+An array-window alarm is any element alert within an array at a given window. The descriptive alarm fraction divides these alarms by all array-windows. An array-window review fraction divides channel-review flags by all array-windows. Without independent hardware-health labels, neither is a field false-alarm rate or specificity estimate.
+
+\section{Results}
+\begin{table}[H]
+\centering\caption{Incremental target detections on measured static CSI with digitally injected perturbations. Each profile has 32 trials.}\label{tab:detect}
+\begin{tabular}{lrrr}\toprule
+Gain / phase & Pilot & v0.1 & v0.2 fused\\\midrule
+0.3 dB / 3 deg & 5/32 (15.63\%) & 27/32 (84.38\%) & 29/32 (90.63\%)\\
+0.5 dB / 5 deg & 6/32 (18.75\%) & 29/32 (90.63\%) & 31/32 (96.88\%)\\
+0.8 dB / 8 deg & 19/32 (59.38\%) & 31/32 (96.88\%) & 31/32 (96.88\%)\\
+0.5 dB / 0 deg & 0/32 (0.00\%) & 29/32 (90.63\%) & 29/32 (90.63\%)\\
+0 dB / 5 deg & 6/32 (18.75\%) & 1/32 (3.13\%) & 27/32 (84.38\%)\\\midrule
+Total & 36/160 (22.50\%) & 117/160 (73.13\%) & 147/160 (91.88\%)\\\bottomrule
+\end{tabular}
+\end{table}
+The v0.2 fused detector improves the descriptive total detection fraction by 18.75 percentage points over v0.1; the phase-only increase is 81.25 percentage points. For phase only, the count rises from one to 27. The improvement is not a population sensitivity estimate. In the pilot gain-only profile one target trial alarmed, but none was incremental relative to the unchanged sequence. The aggregate uses incremental counts, not the raw target-alarm count.
+\begin{table}[H]
+\centering\caption{Untouched recordings: array-window alarms and review. Review is not a correct negative.}\label{tab:alarms}
+\begin{tabular}{lrrr}\toprule
+Metric & Pilot & v0.1 & v0.2 fused\\\midrule
+Static alarms & 2/204 (0.98\%) & 0/208 (0.00\%) & 58/208 (27.88\%)\\
+Walking alarms & 92/664 (13.86\%) & 56/664 (8.43\%) & 9/664 (1.36\%)\\
+Static review & not applicable & 0/208 & 0/208\\
+Walking review & not applicable & 69/664 (10.39\%) & 530/664 (79.82\%)\\\bottomrule
+\end{tabular}
+\end{table}
+The v0.2 walking review rate leaves 134/664 array-windows without review; 9/134 (6.72\%) of those windows alarm. The corresponding v0.1 descriptive conditional alarm fraction is 56/595 (9.41\%). These calculations are conditional on passing the channel review gate and are not FAR. The static v0.2 alarm burden of 58/208 persists despite zero static reviews. The spectral-only branch contributed 58 static array-window alarms and zero walking alarms; 529 walking array-windows were flagged by its spectral channel gate. Pilot element-window alarm counts are 2/1632 static and 112/5312 walking; v0.1 reports 0 static and 59 walking element-window alarms.
+
+\begin{table}[H]
+\centering\caption{Additional ablation diagnostics. Spectral-only counts are not incremental; neighbor counts are incremental element-windows.}\label{tab:neighbor}
+\begin{tabular}{lrrrr}\toprule
+Profile & Spectral target & Pilot neighbor & v0.1 neighbor & v0.2 neighbor\\\midrule
+0.3 dB / 3 deg & 20/32 & 3 & 0 & 46\\
+0.5 dB / 5 deg & 27/32 & 5 & 0 & 77\\
+0.8 dB / 8 deg & 29/32 & 7 & 0 & 111\\
+0.5 dB / 0 deg & 11/32 & 0 & 0 & 0\\
+0 dB / 5 deg & 27/32 & 5 & 0 & 78\\\midrule
+Total & 114/160 & 20 & 0 & 312\\\bottomrule
+\end{tabular}
+\end{table}
+The additional v0.2 neighbor alerts and static alarm frequency indicate degraded localization selectivity relative to v0.1, even as target detection increases. The lower raw walking alarm fraction is strongly affected by abstention. These are not evidence of simultaneous improvement on all operational criteria.
+
+\section{Discussion and limitations}
+H1 and H2 are descriptively supported on the tested channel recordings and fault profiles. H3 is supported only in the narrow sense that the review gate reduces walking alerts while greatly decreasing decision coverage. The experiments do not establish natural hardware fault detection, calibrated fault probabilities, absolute gain or phase recovery, or generalization to unseen hardware. The relative gauge removes array-common shifts. A changed propagation channel may be indistinguishable from a diagonal hardware gain/phase change: if the observed CSI is $H'=DH$, both a calibration change and an otherwise unknown channel $H'$ yield the same observation. Independent calibrated pilots, loopback, or controlled physical reference measurements are needed to resolve this ambiguity.
+
+The results arise from two short, correlated captures of one setup. Reuse of the static sequence for all 160 trials and version development prevents treating them as independent random field trials. Neither ROC/AUC nor precision, recall and false-alarm rate on independently labeled hardware faults is established. The v0.2 experiment is a measured-data development benchmark; the unchanged recording is a paired negative control, not proof that the hardware is healthy. Absolute phase synchronization is not available across arrays. The digital spectral gain injection does not preserve normalized coherence semantics; a separate physically faithful challenge must perturb raw CSI and rederive both branches. No hardware actuation, end-to-end runtime benchmark, independent code rerun or deployment certification is claimed. No executed DICHASUS results were recovered; that dataset is outside the evidence of this manuscript.
+
+\section{Reproducibility protocol}
+\subsection{Obtain and verify inputs}
+Download the two original TFRecord files from the dataset landing page or DaRUS DOI file endpoints /10 and /11. Preserve exact bytes. Verify the 2,067 and 2,661 record counts and the recorded SHA-256 digests below. The full filenames are \texttt{espargos-0001-static\_middle.tfrecords} and \texttt{espargos-0001-static\_middle\_with\_person\_walking\_nearby.tfrecords}. For the adaptive CLI they may instead be supplied explicitly or renamed to \texttt{static\_middle.tfrecord} and \texttt{walking\_nearby.tfrecord}. Use full recordings, never the debugging \texttt{--max-records} option. Record Python and dependency versions, platform, source hashes, runtime, and output hashes for the new replay. Exact historical installed package versions were not present in the recovered reports.
+
+\textbf{Static SHA-256:}\\
+\texttt{cf2145a6fbca9fb1ba1c785138d07c8d803ba26205f4e18cea7e99e9928d8d73}
+
+\textbf{Walking SHA-256:}\\
+\texttt{65b54e01d1a74b60b911c1f2686f61676204d8449741913b7504b1ee84b3206e}
+
+\subsection{Software environment and commands}
+Use a Python 3.10+ environment with NumPy, TensorFlow, Requests and Matplotlib. The public repository preserves the upstream v0.2 source, original initializer, experiment runners, archived reports, trial CSVs and figures. It does not redistribute raw TFRecords. Run from the repository root. The commands use manual data files to avoid dependence on the download endpoint.
+\begin{verbatim}
+python -m venv .venv
+source .venv/bin/activate
+pip install numpy tensorflow requests matplotlib
+python -m pip freeze > environment.txt
+sha256sum data/*.tfrecord*
+python experiments/espargos_rc3_field_bridge.py --data-dir data \
+  --no-download --out replay/pilot
+PYTHONPATH=. python experiments/run_espargos_adaptive.py \
+  --static data/static_middle.tfrecord \
+  --walking data/walking_nearby.tfrecord \
+  --output replay/v01 --window 16
+PYTHONPATH=. python experiments/run_espargos_v02.py \
+  --static data/static_middle.tfrecord \
+  --walking data/walking_nearby.tfrecord \
+  --output replay/v02 --window 16
+\end{verbatim}
+The Pilot command expects the full original filenames; the adaptive commands expect the shorter filenames shown, which can be copies or symlinks to the same bytes. The alternative is to pass full filenames to the adaptive commands. Compare regenerated JSON configuration, per-profile counts and alarm/review denominators with the archived files. Validate the same 160 array/element/profile keys in each trial CSV and compare incremental target flags and neighbor counts. Record any discrepancies; do not adjust thresholds to force reproduction. Source paths and output files are identified in the reference section. The five Python files were inspected, not executed against the original dataset in this documentation session.
+
+\subsection{Prospective validation plan (not yet performed)}
+Freeze both versions and the baseline selection policy before accessing new captures. Obtain independently confirmed healthy calibration sessions and controlled hardware faults across multiple devices, days and propagation environments. Use separate device/session groups for development and evaluation. Include raw-CSI perturbations with physically consistent spectral normalization; measure actual gain/phase errors against an external calibration reference. Compare simple relative-power and graph-based baselines at matched alarm budgets. Report event-level precision and recall, false alarms per monitored hour, abstention, conditional coverage, localization errors and latency with session-level uncertainty estimates. Set acceptance thresholds prospectively, not from the existing two recordings. Repeat on an independently licensed and documented dataset such as DICHASUS only after verifying its labels and coherence contract; do not describe that future work as completed.
+
+\section{Conclusion}
+The recovered experiments show that the v0.2 spectral branch improves incremental phase-only detection in measured ESPARGOS CSI from 1/32 to 27/32, and raises total incremental detections from 117/160 to 147/160. At the same time, the static alarm burden increases and the walking review gate withholds most decisions. The scientific contribution is a transparent measured-data comparison of three relative calibration-anomaly algorithms, with a reproducible perturbation protocol and clearly documented failure modes. The present evidence supports further research, not a deployment-qualified RF calibration or hardware fault diagnosis.
+
+\appendix
+\section{Exact recovered configuration and calibrated thresholds}
+\begin{table}[H]
+\centering\caption{Configuration constants from the actual source.}\label{tab:conf}
+\begin{tabular}{lll}\toprule
+Parameter & v0.1 & Spectral v0.2\\\midrule
+Reference quantile & 0.99 & ---\\
+Gain floor & 0.25 dB & ---\\
+Phase floor & 2.5 deg & 1.75 deg\\
+Phase quantile & 0.99 & 0.95\\
+Gain/phase calibration multiplier & 1.5 & 1.2 (phase)\\
+Channel floor & 0.04 & 0.045\\
+Channel quantile / multiplier & 0.99 / 1.5 & 0.98 / 1.25\\
+Pair selection & coherence 0.12 & concentration 0.4\\
+Phase solver iterations & 4 & 4\\
+Robust residual cutoff & 0.30 rad & 0.35 rad\\
+History / persistence & 3 of 5 & 8 smooth, 3 consecutive\\
+Minimum reference / calibration & 24 / 16 & 24 / 24\\\bottomrule
+\end{tabular}
+\end{table}
+The per-element thresholds below are rounded to four decimal places for readability; use the original JSON or recompute from source for exact replication. Indexing is zero-based. The channel thresholds are array-level and shown separately.
+\begin{longtable}{llrrr}
+\caption{Archived per-element adaptive calibration thresholds.}\\
+\toprule Array & Element & v0.1 gain (dB) & v0.1 phase (deg) & v0.2 phase (deg)\\\midrule
+\endfirsthead
+\toprule Array & Element & v0.1 gain (dB) & v0.1 phase (deg) & v0.2 phase (deg)\\\midrule\endhead
+\bottomrule\endfoot
+North & 0 & 0.2500 & 11.1517 & 1.7500 \\
+North & 1 & 0.7895 & 10.6883 & 1.9826 \\
+North & 2 & 0.2500 & 13.8222 & 3.0651 \\
+North & 3 & 0.3172 & 19.8973 & 4.3981 \\
+North & 4 & 0.2500 & 13.5646 & 2.0710 \\
+North & 5 & 0.3264 & 22.9762 & 3.0751 \\
+North & 6 & 0.2500 & 18.4297 & 3.8280 \\
+North & 7 & 0.3369 & 23.1107 & 5.0809 \\
+South & 0 & 0.3875 & 12.4725 & 1.7500 \\
+South & 1 & 0.5572 & 13.3610 & 2.5057 \\
+South & 2 & 0.3852 & 12.7621 & 2.0508 \\
+South & 3 & 0.2500 & 19.2236 & 4.0977 \\
+South & 4 & 0.2500 & 22.0970 & 5.7592 \\
+South & 5 & 0.2500 & 14.7514 & 2.5295 \\
+South & 6 & 0.2500 & 25.3310 & 9.8972 \\
+South & 7 & 0.2500 & 17.8098 & 5.5550 \\
+West & 0 & 0.2500 & 11.1289 & 1.7500 \\
+West & 1 & 0.2607 & 11.0864 & 3.0961 \\
+West & 2 & 0.2500 & 14.6437 & 3.4277 \\
+West & 3 & 0.2500 & 18.6884 & 2.5820 \\
+West & 4 & 0.2500 & 19.5168 & 4.3253 \\
+West & 5 & 0.2500 & 27.8271 & 7.2324 \\
+West & 6 & 0.3394 & 14.2310 & 5.8591 \\
+West & 7 & 0.8124 & 27.3036 & 9.3490 \\
+East & 0 & 0.3056 & 14.7988 & 2.2916 \\
+East & 1 & 0.3333 & 10.5967 & 1.8748 \\
+East & 2 & 0.3548 & 16.0284 & 2.8170 \\
+East & 3 & 0.2702 & 18.5911 & 6.7625 \\
+East & 4 & 0.2500 & 22.4311 & 3.8962 \\
+East & 5 & 0.3934 & 17.8231 & 5.0962 \\
+East & 6 & 0.2536 & 24.1544 & 5.0451 \\
+East & 7 & 0.3260 & 18.6619 & 8.1324 \\
+\end{longtable}
+\begin{table}[H]
+\centering\caption{Archived channel review thresholds.}
+\begin{tabular}{lrr}\toprule Array & v0.1 covariance & v0.2 spectral\\\midrule
+North & 0.13363840 & 0.10167936 \\
+South & 0.10596448 & 0.06540400 \\
+West & 0.07993679 & 0.13882294 \\
+East & 0.10827758 & 0.13333689 \\
+\bottomrule\end{tabular}\end{table}
+\section{Source and evidence register}
+The following links identify the original dataset and the public repository copies of archived experiment records. The manuscript is an unpublished research record, not a peer-reviewed article.
+\begin{enumerate}
+\item Euchner, F. and ten Brink, S. (2024). \emph{CSI Dataset espargos-0001: Four antenna arrays in indoor lab room}. DaRUS. \url{https://doi.org/10.18419/darus-4352}. Dataset page: \url{https://espargos.net/datasets/data/espargos-0001/}.
+\item \href{https://github.com/majdishokri/sanad-adaptive-/blob/main/experiments/espargos_rc3_field_bridge.py}{Recovered pilot source}, including \texttt{espargos\_rc3\_field\_bridge.py}.
+\item \href{https://github.com/majdishokri/sanad-adaptive-/tree/main/evidence/espargos-2026-11-14/pilot}{Pilot archived outputs}, including \texttt{espargos\_pilot\_results.json}, injection trials CSV, plot and manifest.
+\item \href{https://github.com/majdishokri/sanad-adaptive-/tree/main/sanad_adaptive}{Adaptive v0.1 source}. Files: \texttt{core.py} and \texttt{run\_espargos\_adaptive.py}.
+\item \href{https://github.com/majdishokri/sanad-adaptive-/tree/main/evidence/espargos-2026-11-14/v01}{Adaptive v0.1 archived results}, including JSON, trial CSV, plot and SHA-256 manifest.
+\item \href{https://github.com/majdishokri/sanad-adaptive-/tree/main/experiments}{Adaptive experiment runners}. Files: \texttt{spectral.py} and \texttt{run\_espargos\_v02.py}.
+\item \href{https://github.com/majdishokri/sanad-adaptive-/tree/main/evidence/espargos-2026-11-14/v02}{Adaptive v0.2 archived results}, including JSON, trial CSV, plot and SHA-256 manifest.
+\end{enumerate}
+\end{document}

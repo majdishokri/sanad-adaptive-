@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite this research software and the original ESPARGOS dataset. Cite frozen RC3 separately for Sionna qualification."
+title: "SANAD Adaptive: Physics-informed antenna-array integrity monitoring"
+type: software
+authors:
+  - name: "SANAD Research"
+version: "0.2.0"
+repository-code: "https://github.com/majdishokri/sanad-adaptive-"
+abstract: "Experimental covariance and spectral phase-evidence monitoring for relative antenna gain and phase anomalies; not a field-qualified detector."
+keywords:
+  - CSI
+  - Massive MIMO
+  - RF integrity
+  - AI-RAN
+  - 6G

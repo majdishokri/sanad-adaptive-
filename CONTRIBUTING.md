@@ -1,0 +1,3 @@
+# Contributing
+
+Open an issue with a reproducible example, array/CSI schema, detector version and explicit evidence level. Never upload proprietary captures, credentials or raw third-party data without permission. Run the software tests and evidence verification before proposing changes. Keep historical results immutable; new experiments need separate output directories, source hashes, versioned configs, clearly defined labels, held-out validation and limitations. Do not tune against frozen evaluation data or present synthetic injection metrics as physical fault performance. Licensing is not yet specified; review permissions with the repository owner before redistribution or incorporation into other software.
