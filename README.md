@@ -1,0 +1,40 @@
+# SANAD Adaptive
+**Physics-informed antenna-array integrity monitoring for resilient 6G and AI-RAN research**
+
+Research prototype | Covariance and spectral evidence | Variable array geometry | Read-only diagnostics
+
+SANAD Adaptive estimates relative per-element gain and phase deviations in multi-antenna RF systems. It is the shape-adaptive research continuation of [SANAD Network RC3](https://github.com/majdishokri/SANAD-Network-RC3), not a port of its trained classifier. It is intended for collaboration on RF integrity, Massive MIMO, digital twins and AI-RAN research.
+
+## Research lineage
+
+- **RC3 (frozen reference):** 274/288 injected faults detected (95.14%) and 0/1,008 observed healthy-only false positives in a pre-registered Sionna simulation study. [Frozen qualification report](https://github.com/majdishokri/SANAD-Network-RC3/blob/182e77b485cceb770ee6570ba332205c73823c91/qualification/QUALIFICATION_REPORT.md).
+- **Adaptive v0.1:** dimension-adaptive covariance estimator, robust graph phase fit, calibrated thresholds, channel-shift review and temporal persistence.
+- **Adaptive v0.2:** adds per-subcarrier spectral phase evidence and conservative fusion. It does not load RC3 weights. The shared learned head is untrained.
+- **Hybrid RC3 + Adaptive:** proposed research direction only; not implemented or validated as a combined system.
+
+## Archived ESPARGOS-0001 experimental evidence
+
+Two measured CSI recordings (2,067 static and 2,661 walking-nearby records; four 8-element arrays; 117 OFDM tones; 2.462 GHz). Five digital gain/phase perturbations across 32 elements give 160 correlated challenges per detector. Counts below are incremental target detections on measured recordings with mathematically injected faults, not physical hardware-fault recall.
+
+| Digital injection | Pilot | v0.1 | v0.2 fused |
+|---|---:|---:|---:|
+| 0.3 dB / 3° | 5/32 | 27/32 | 29/32 |
+| 0.5 dB / 5° | 6/32 | 29/32 | 31/32 |
+| 0.8 dB / 8° | 19/32 | 31/32 | 31/32 |
+| 0.5 dB / 0° | 0/32 | 29/32 | 29/32 |
+| 0 dB / 5° | 6/32 | 1/32 | 27/32 |
+| Total | 36/160 (22.50%) | 117/160 (73.13%) | 147/160 (91.88%) |
+
+| Descriptive array-window outcome | Pilot | v0.1 | v0.2 |
+|---|---:|---:|---:|
+| Static alarms | 2/204 | 0/208 | 58/208 |
+| Walking alarms | 92/664 | 56/664 | 9/664 |
+| Walking review / abstention | Not implemented | 69/664 | 530/664 |
+
+The spectral path improves phase-injection sensitivity but raises static alarms (27.88%) and abstains on 79.82% of walking array-windows. It is **not field-qualified**, and the results are not directly comparable to RC3's independent simulation metrics. No new experiments are claimed here.
+
+## Proposed 6G collaboration
+
+A prospective research program would use NVIDIA Sionna and, subject to access, NVIDIA Aerial Omniverse Digital Twin to test geometry diversity, propagation shifts, mobility, calibration drift and independent reference observability. A shared benchmark should compare RC3 (only on its supported schema), Adaptive and a proposed hybrid under identical conditions. No NVIDIA endorsement, partnership or program acceptance is claimed.
+
+Dataset: [ESPARGOS-0001](https://doi.org/10.18419/darus-4352). Source recordings are not redistributed. Research software only: no hardware actuation or automatic corrective commands. Licensing and external redistribution terms require owner review.
