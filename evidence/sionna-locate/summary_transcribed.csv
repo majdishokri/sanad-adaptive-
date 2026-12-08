@@ -1,0 +1,6 @@
+reports,old_correct,old_total,expanded_correct,expanded_total,seed_bootstrap_low_pct,seed_bootstrap_high_pct,median_gain_error_db,median_phase_error_deg
+whole,72,72,579,588,97.4,99.3,0.082,1.26
+96,72,72,578,588,97.1,99.3,0.082,1.25
+48,69,72,558,588,92.7,96.8,0.100,1.23
+24,57,72,452,588,72.8,80.8,0.188,1.54
+12,35,72,321,588,50.0,58.8,0.311,1.93

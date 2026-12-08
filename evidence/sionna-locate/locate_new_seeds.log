@@ -1,0 +1,30 @@
+locate.py unchanged; 49 unseen seeds x 6 fault draws; 588 faulty arrays, 1470 healthy arrays
+
+A and B. FAULTY ARRAYS: right antenna named, and the error of the size it reports
+         reports given     named           Wilson 95%  seed bootstrap  gain err dB  phase err   old benchmark
+         whole history   579/588   98.5%(97.1%-99.2%)   (97.4%-99.3%)        0.082       1.26   72/72
+       last 96 = 1 day   578/588   98.3%(96.9%-99.1%)   (97.1%-99.3%)        0.082       1.25   72/72
+        last 48 = 12 h   558/588   94.9%(92.8%-96.4%)   (92.7%-96.8%)        0.100       1.23   69/72
+         last 24 = 6 h   452/588   76.9%(73.3%-80.1%)   (72.8%-80.8%)        0.188       1.54   57/72
+         last 12 = 3 h   321/588   54.6%(50.6%-58.6%)   (50.0%-58.8%)        0.311       1.93   35/72
+
+   by seed group (last 96 reports)
+               300-324   294/300   98.0%
+               400-411   142/144   98.6%
+               500-511   142/144   98.6%
+   by fault size (last 96 reports; size = |gain|/0.5 dB + |phase|/5 deg)
+               1.2-1.7     74/79   93.7%
+               1.7-2.2   201/204   98.5%
+               2.2-2.7   236/238   99.2%
+               2.7-3.3     67/67  100.0%
+   fault still ramping inside the last 96 reports (start > 204): 0/0;  otherwise: 578/588
+
+C. HEALTHY ARRAYS (1470): the distance of the antenna locate names (whole history)
+                median        5%       95%       max
+     healthy      0.57      0.29      1.03      1.86
+      faulty      1.86      1.08      2.65      3.25
+   cut at the healthy 95th percentile (1.03): 96.3% of faulty arrays above
+   cut at the healthy 99th percentile (1.37): 82.0% of faulty arrays above
+   old benchmark, same cuts: 98.6% and 93.1%
+
+VERDICT L1 (last 96 reports >= 95% and seed-bootstrap lower bound >= 90%): 98.3%, lower bound 97.1%  ->  PASS

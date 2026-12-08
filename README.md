@@ -12,6 +12,10 @@ SANAD Adaptive estimates relative per-element gain and phase deviations in multi
 - **Adaptive v0.2:** adds per-subcarrier spectral phase evidence and conservative fusion. It does not load RC3 weights. The former experimental learned head has been archived and is not part of the product.
 - **Unified product:** Adaptive → LOCATE → CGPE → MFR. No trained model, no trained weights, no DETECT v11. See [architecture](docs/ARCHITECTURE.md).
 
+## LOCATE — Sionna localization evidence
+
+- **LOCATE (Sionna, preregistered confirmation):** 578/588 (98.3%) correct localization in the last 96 simulated reports, 49 unseen LOCATE seeds, seed-bootstrap 95% CI 97.1–99.3%; median absolute errors 0.082 dB and 1.25°. [Recovered original logs and protocol](evidence/sionna-locate/). This is localization conditional on an injected fault, not detection recall or hardware validation.
+
 ## Archived ESPARGOS-0001 experimental evidence
 
 Two measured CSI recordings (2,067 static and 2,661 walking-nearby records; four 8-element arrays; 117 OFDM tones; 2.462 GHz). Five digital gain/phase perturbations across 32 elements give 160 correlated challenges per detector. Counts below are incremental target detections on measured recordings with mathematically injected faults, not physical hardware-fault recall.
@@ -73,6 +77,7 @@ Original figure from the historical v0.2 run; interpret the injection metrics an
 | [6G research submission brief](docs/SUBMISSION_BRIEF.md) | Proposed research collaboration and application abstract |
 | [Scientific paper (LaTeX)](paper/SANAD_ESPARGOS_Scientific_Paper.tex) | Mathematical algorithms, calibration, full protocol and results |
 | [Reproducibility](docs/REPRODUCIBILITY.md) | Setup, dataset hashes and replay commands |
+| [LOCATE evidence](evidence/sionna-locate/) | Original Sionna logs, preregistered protocol, provenance and summary |
 | [Archived evidence](evidence/espargos-2026-11-14/) | Three original JSON reports, 480 trial rows, plots and manifests |
 | [Validation limits](docs/VALIDATION_LIMITS.md) | Evidence boundaries and work required before deployment |
 | [Research CI](https://github.com/majdishokri/sanad-adaptive-/actions) | Automated synthetic tests and evidence verification |

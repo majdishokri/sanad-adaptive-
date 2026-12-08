@@ -1,0 +1,28 @@
+{
+  "source_repository": "majdishokri/ant-telecom-suit",
+  "source_commit": "eb7f710c03e68461c35345b1adfb9c55f20eb7e9",
+  "preregistration_commit": "4c64bcc29c779764eb5782b783103e8f9d09252e",
+  "preregistration_date": "2026-10-02",
+  "preregistered_script_blob": "8b39bf72ada4215676faa7facb8f550d9ae4ded4",
+  "runtime_locate_blob": "c2cf9d41789188f69d7f597f9474078c75ba7ef4",
+  "files": {
+    "locate_test.log": {
+      "source_path": "calibration-monitor/locate_test.log",
+      "git_blob_sha1": "3be1376c85748829b7621c759afc95bcd62e9fbc"
+    },
+    "locate_new_seeds.log": {
+      "source_path": "calibration-monitor/locate_new_seeds.log",
+      "git_blob_sha1": "d129fdb18f3f7bd5ce2f8ead7e7b8159df0a342d"
+    },
+    "locate_test.py": {
+      "source_path": "calibration-monitor/locate_test.py",
+      "git_blob_sha1": "b5263b7516793651701c0bcd679cef9cb2afe89c"
+    },
+    "locate_new_seeds.py": {
+      "source_path": "calibration-monitor/locate_new_seeds.py",
+      "git_blob_sha1": "8b39bf72ada4215676faa7facb8f550d9ae4ded4"
+    }
+  },
+  "evidence_type": "archived Sionna simulation logs; no new execution",
+  "raw_covariance_inputs_bundled": false
+}

@@ -50,3 +50,7 @@ The adaptive runners also support --download. Never use --max-records for reprod
 The raw pilot partitions at records 620 and 1240, computes per-record features and takes window medians. Adaptive partitions the 129 complete static windows at 38 and 77; 52 held-out windows and 166 walking windows are evaluated for four arrays. Adaptive digital injection begins at held-out window 17 (zero-based); the pilot begins at held-out record 275 and excludes the onset-straddling window. Five profiles x four arrays x eight elements = 160 challenges per method. An incremental detection is any post-onset target alert absent in the corresponding unperturbed control. Correlated trials must not be treated as independent field fault events. The original v0.2 injection directly transforms normalized spectral matrices; gain-changing injections need a prospective raw-CSI replay that recomputes normalization.
 
 Original reports, CSVs, plots and output checksum manifests are bundled. The original pilot ZIP is not duplicated; its three component files are preserved and verified by the evidence script. No full measured-data rerun was performed during repository preparation.
+
+## LOCATE historical simulation evidence
+
+See [original logs, scripts, source hashes and reproduction status](../evidence/sionna-locate/). Original raw covariance files and caches are not included; the archived scripts are not standalone runners. No rerun is claimed.

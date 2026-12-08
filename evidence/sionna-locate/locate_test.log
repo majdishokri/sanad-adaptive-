@@ -1,0 +1,20 @@
+A and B. FAULTY ARRAYS (72): right antenna named, and the error of the size it reports
+             reports given    named              95% CI gain err dB   phase err
+         whole history (A)    72/72  100.0%  (95%-100%)       0.062        1.39
+       last 96 = 1 day (B)    72/72  100.0%  (95%-100%)       0.065        1.32
+            last 48 = 12 h    69/72   95.8%   (88%-99%)       0.082        1.34
+             last 24 = 6 h    57/72   79.2%   (68%-87%)       0.201        1.52
+             last 12 = 3 h    35/72   48.6%   (37%-60%)       0.239        2.13
+
+C. HEALTHY ARRAYS (180): the 'distance out' of the antenna locate names
+   distance = |gain| / 0.5 dB + |phase| / 5 deg, whole history
+                median        5%       95%       max
+     healthy      0.52      0.34      1.04      1.46
+      faulty      1.86      1.13      2.61      2.95
+   separation of faulty from healthy by this distance alone: ROC-AUC 0.997, PR-AUC 0.992
+   cut at the healthy 95th percentile (1.04): 98.6% of faulty arrays above, 5.0% of healthy
+   cut at the healthy 99th percentile (1.17): 93.1% of faulty arrays above, 1.1% of healthy
+   cut at the healthy 100th percentile (1.46): 83.3% of faulty arrays above, 0.0% of healthy
+   NOTE: Sionna's arrays are ideal - every healthy antenna is identical. Real arrays carry
+   fixed manufacturing offsets of this same order, so a size cut that works here is NOT
+   evidence that it works on hardware. That is why detect.py learns each array's own normal.
