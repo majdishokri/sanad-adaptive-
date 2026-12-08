@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.ipynb_checkpoints/
+/data/
+/results/
+*.tfrecord
+*.tfrecords
+*.joblib
+*.pkl
